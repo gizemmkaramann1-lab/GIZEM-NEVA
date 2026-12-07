@@ -35,6 +35,13 @@ if(!localStorage.getItem(WOMEN_RIGHTS_MIGRATION_KEY)){
  localStorage.setItem(KEY,JSON.stringify(entries));
  localStorage.setItem(WOMEN_RIGHTS_MIGRATION_KEY,'1');
 }
+const GOODWILL_POST={id:1796668800012,type:'blog',title:'İyi Niyetin Değeri',category:'Kişisel yazı',date:'2026-12-07',description:'Bence hayatta en önemli şeylerden biri iyi niyetli olmaktır. İnsanlara karşı güzel düşünceler beslemek ve elimizden geldiğince kimseyi kırmamaya çalışmak çok değerlidir.\\n\\nHerkesin hayatında zor zamanlar olabilir. Böyle zamanlarda bir insanın güzel bir sözü veya küçük bir davranışı bile bizi mutlu edebilir. Bazen farkında olmadan yaptığımız küçük iyilikler, başka birinin gününü güzelleştirebilir.\\n\\nİyi niyetli olmak her zaman her şeyin karşılığını beklemek demek değildir. Önemli olan, insanlara karşı içten ve samimi davranabilmektir. Çünkü bence insanın geride bıraktığı en güzel şeylerden biri, başkalarının kalbinde bıraktığı güzel izlerdir. ♡'};
+const GOODWILL_MIGRATION_KEY=KEY+'_goodwillPostAdded';
+if(!localStorage.getItem(GOODWILL_MIGRATION_KEY)){
+ if(!entries.some(e=>e.type==='blog'&&e.title===GOODWILL_POST.title)) entries.unshift(GOODWILL_POST);
+ localStorage.setItem(KEY,JSON.stringify(entries));
+ localStorage.setItem(GOODWILL_MIGRATION_KEY,'1');
+}
 let type='blog';const $=id=>document.getElementById(id);$('year').textContent=new Date().getFullYear();$('menu').onclick=()=>$('navlinks').classList.toggle('open');document.querySelectorAll('.navlinks a').forEach(a=>a.onclick=()=>$('navlinks').classList.remove('open'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('statusField').style.display=type==='reading'?'flex':'none'});
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
