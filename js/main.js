@@ -6,25 +6,31 @@ const DEFAULT_READINGS=[
 {id:1765123200004,type:'reading',title:'Var mısın?',category:'Doğan Cüceloğlu',date:'',description:'Kendimizi tanımak ve potansiyelimizi keşfetmek üzerine düşündürüyor. Sorularıyla insanın kendi hayatına başka bir gözle bakmasını sağlıyor.',status:'Okudum'},
 {id:1765123200005,type:'reading',title:'Hakiki Mutluluğun Sırrı',category:'İmam Gazâlî',date:'',description:'Mutluluğun yalnızca dış koşullarda aranamayacağını hatırlatıyor. İnsanın iç dünyası ve manevi yönü üzerine düşünmeye davet ediyor.',status:'Okudum'}
 ];
+const BOOK_COVERS={
+'O ve Ben':'https://books.google.com/books/content?id=l9wVnwEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api',
+'Yaşamak':'https://covers.openlibrary.org/b/isbn/9786056587887-L.jpg',
+'Sakar':'https://books.google.com/books/content?id=q3i1zwEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api',
+'Var mısın?':'https://covers.openlibrary.org/b/isbn/9786057635839-L.jpg',
+'Hakiki Mutluluğun Sırrı':'https://covers.openlibrary.org/b/isbn/9786259524368-L.jpg'
+};
 let entries=[];
 try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const MIGRATION_KEY=KEY+'_initialBooksAdded';
 if(!localStorage.getItem(MIGRATION_KEY)){
-  const existingTitles=new Set(entries.map(e=>(e.title||'').trim().toLocaleLowerCase('tr-TR')));
-  const additions=DEFAULT_READINGS.filter(e=>!existingTitles.has(e.title.toLocaleLowerCase('tr-TR')));
-  entries=[...additions,...entries];
-  DEFAULT_READINGS.forEach(book=>{
-    const found=entries.find(e=>(e.title||'').trim().toLocaleLowerCase('tr-TR')===book.title.toLocaleLowerCase('tr-TR'));
-    if(found){if(!found.description)found.description=book.description;if(!found.category)found.category=book.category;if(!found.status)found.status=book.status;}
-  });
-  localStorage.setItem(KEY,JSON.stringify(entries));
-  localStorage.setItem(MIGRATION_KEY,'1');
+ const existingTitles=new Set(entries.map(e=>(e.title||'').trim().toLocaleLowerCase('tr-TR')));
+ entries=[...DEFAULT_READINGS.filter(e=>!existingTitles.has(e.title.toLocaleLowerCase('tr-TR'))),...entries];
+ DEFAULT_READINGS.forEach(book=>{const found=entries.find(e=>(e.title||'').trim().toLocaleLowerCase('tr-TR')===book.title.toLocaleLowerCase('tr-TR'));if(found){if(!found.description)found.description=book.description;if(!found.category)found.category=book.category;if(!found.status)found.status=book.status;}});
+ localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(MIGRATION_KEY,'1');
 }
 let type='blog';const $=id=>document.getElementById(id);$('year').textContent=new Date().getFullYear();$('menu').onclick=()=>$('navlinks').classList.toggle('open');document.querySelectorAll('.navlinks a').forEach(a=>a.onclick=()=>$('navlinks').classList.remove('open'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('statusField').style.display=type==='reading'?'flex':'none'});
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function dt(d){return d?new Date(d+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'Tarih eklenmedi'}
-function tile(e){return '<article class="entry"><small>'+esc(e.category||'Kişisel not')+' · '+esc(dt(e.date))+'</small><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||'Bu kayıt için henüz açıklama eklenmedi.')+'</p>'+(e.type==='reading'?'<small>'+esc(e.status)+'</small>':'')+'</article>'}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dt(d){return d?new Date(d+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'Tarih eklenmedi'}
+function tile(e){if(e.type==='reading'){const cover=BOOK_COVERS[e.title];return '<button class="book-card" type="button" data-book="'+e.id+'" aria-label="'+esc(e.title)+' kitabının değerlendirmesini aç">'+(cover?'<img class="book-cover" src="'+cover+'" alt="'+esc(e.title)+' kitap kapağı" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">':'')+'<span class="cover-fallback" '+(cover?'style="display:none"':'')+'><span>✧</span>'+esc(e.title)+'</span><span class="book-title">'+esc(e.title)+'</span><span class="book-author">'+esc(e.category||'')+'</span><span class="book-hint">Değerlendirmeyi oku ↗</span></button>'}return '<article class="entry"><small>'+esc(e.category||'Kişisel not')+' · '+esc(dt(e.date))+'</small><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||'Bu kayıt için henüz açıklama eklenmedi.')+'</p></article>'}
 function group(id,t,msg){let a=entries.filter(e=>e.type===t);$(id).innerHTML=a.length?a.map(tile).join(''):'<div class="empty">'+msg+'</div>'}
-function render(){group('readingList','reading','Henüz okuma kaydı eklenmedi. İlk kitabını içerik ekleme alanından ekleyebilirsin. ♡');group('workList','work','Henüz çalışma eklenmedi.');group('blogList','blog','İlk blog yazını eklediğinde burada görünecek.');$('manageList').innerHTML=entries.length?entries.map(e=>'<div class="manage-row"><span><b>'+esc(e.title)+'</b><br><small>'+esc(e.type)+' · '+esc(e.category||'Kategorisiz')+'</small></span><button data-del="'+e.id+'">Sil</button></div>').join(''):'<p class="hint">Henüz kayıt yok.</p>';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Bu kaydı silmek istiyor musun?')){entries=entries.filter(e=>e.id!==Number(b.dataset.del));save()}})}
+function openBook(e){const cover=BOOK_COVERS[e.title];$('bookDialog').innerHTML='<div class="book-dialog-inner"><button class="book-close" type="button" aria-label="Kapat">×</button>'+(cover?'<img class="dialog-cover" src="'+cover+'" alt="'+esc(e.title)+' kitap kapağı" onerror="this.style.display=\'none\'">':'')+'<div class="eyebrow">Okuma günlüğüm</div><h2>'+esc(e.title)+'</h2><p class="dialog-author">'+esc(e.category||'')+'</p><p class="dialog-review">'+esc(e.description||'Bu kitap için henüz değerlendirme eklenmedi.')+'</p><span class="dialog-status">'+esc(e.status||'Okudum')+'</span></div>';$('bookDialog').classList.add('open');$('bookDialog').setAttribute('aria-hidden','false');document.body.classList.add('dialog-open')}
+function closeBook(){$('bookDialog').classList.remove('open');$('bookDialog').setAttribute('aria-hidden','true');document.body.classList.remove('dialog-open')}
+function render(){group('readingList','reading','Henüz okuma kaydı eklenmedi. İlk kitabını içerik ekleme alanından ekleyebilirsin. ♡');group('workList','work','Henüz çalışma eklenmedi.');group('blogList','blog','İlk blog yazını eklediğinde burada görünecek.');$('manageList').innerHTML=entries.length?entries.map(e=>'<div class="manage-row"><span><b>'+esc(e.title)+'</b><br><small>'+esc(e.type)+' · '+esc(e.category||'Kategorisiz')+'</small></span><button data-del="'+e.id+'">Sil</button></div>').join(''):'<p class="hint">Henüz kayıt yok.</p>';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Bu kaydı silmek istiyor musun?')){entries=entries.filter(e=>e.id!==Number(b.dataset.del));save()}});document.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>{const book=entries.find(e=>e.id===Number(b.dataset.book));if(book)openBook(book)})}
 function save(){localStorage.setItem(KEY,JSON.stringify(entries));render()}
 $('entryForm').onsubmit=e=>{e.preventDefault();entries.unshift({id:Date.now(),type,title:$('title').value.trim(),category:$('category').value.trim(),date:$('date').value,description:$('description').value.trim(),status:$('status').value});save();e.target.reset()};render();
+const dialog=document.createElement('div');dialog.id='bookDialog';dialog.className='book-dialog';dialog.setAttribute('aria-hidden','true');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.addEventListener('click',e=>{if(e.target===dialog||e.target.closest('.book-close'))closeBook()});document.body.appendChild(dialog);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBook()});
