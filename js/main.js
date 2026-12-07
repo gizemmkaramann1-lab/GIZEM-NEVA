@@ -1,17 +1,22 @@
 const KEY='myLittleCornerEntriesV1';
 const DEFAULT_READINGS=[
-{id:1765123200001,type:'reading',title:'O ve Ben',category:'Necip Fazıl Kısakürek',date:'',description:'',status:'Okudum'},
-{id:1765123200002,type:'reading',title:'Yaşamak',category:'Yu Hua',date:'',description:'',status:'Okudum'},
-{id:1765123200003,type:'reading',title:'Sakar',category:'Alexandre Seurat',date:'',description:'',status:'Okudum'},
-{id:1765123200004,type:'reading',title:'Var mısın?',category:'Doğan Cüceloğlu',date:'',description:'',status:'Okudum'},
-{id:1765123200005,type:'reading',title:'Hakiki Mutluluğun Sırrı',category:'İmam Gazâlî',date:'',description:'',status:'Okudum'}
+{id:1765123200001,type:'reading',title:'O ve Ben',category:'Necip Fazıl Kısakürek',date:'',description:'Necip Fazıl’ın hayatına ve düşünce dünyasına yakından bakmamı sağladı. Anlatılanlar, insanın kendi yolculuğu üzerine düşünmesine vesile oluyor.',status:'Okudum'},
+{id:1765123200002,type:'reading',title:'Yaşamak',category:'Yu Hua',date:'',description:'Hayatın zorlukları karşısında insanın ayakta kalma mücadelesini anlatıyor. Sade anlatımıyla yaşamın değerini hatırlatıyor.',status:'Okudum'},
+{id:1765123200003,type:'reading',title:'Sakar',category:'Alexandre Seurat',date:'',description:'Bir çocuğun yaşadıkları üzerinden aile ve toplumun sorumluluğunu düşündürüyor. Duygusal yönü güçlü, etkileyici bir anlatı sunuyor.',status:'Okudum'},
+{id:1765123200004,type:'reading',title:'Var mısın?',category:'Doğan Cüceloğlu',date:'',description:'Kendimizi tanımak ve potansiyelimizi keşfetmek üzerine düşündürüyor. Sorularıyla insanın kendi hayatına başka bir gözle bakmasını sağlıyor.',status:'Okudum'},
+{id:1765123200005,type:'reading',title:'Hakiki Mutluluğun Sırrı',category:'İmam Gazâlî',date:'',description:'Mutluluğun yalnızca dış koşullarda aranamayacağını hatırlatıyor. İnsanın iç dünyası ve manevi yönü üzerine düşünmeye davet ediyor.',status:'Okudum'}
 ];
 let entries=[];
 try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const MIGRATION_KEY=KEY+'_initialBooksAdded';
 if(!localStorage.getItem(MIGRATION_KEY)){
   const existingTitles=new Set(entries.map(e=>(e.title||'').trim().toLocaleLowerCase('tr-TR')));
-  entries=[...DEFAULT_READINGS.filter(e=>!existingTitles.has(e.title.toLocaleLowerCase('tr-TR'))),...entries];
+  const additions=DEFAULT_READINGS.filter(e=>!existingTitles.has(e.title.toLocaleLowerCase('tr-TR')));
+  entries=[...additions,...entries];
+  DEFAULT_READINGS.forEach(book=>{
+    const found=entries.find(e=>(e.title||'').trim().toLocaleLowerCase('tr-TR')===book.title.toLocaleLowerCase('tr-TR'));
+    if(found){if(!found.description)found.description=book.description;if(!found.category)found.category=book.category;if(!found.status)found.status=book.status;}
+  });
   localStorage.setItem(KEY,JSON.stringify(entries));
   localStorage.setItem(MIGRATION_KEY,'1');
 }
