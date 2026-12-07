@@ -1,4 +1,21 @@
-const KEY='myLittleCornerEntriesV1';let entries=[];try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}let type='blog';const $=id=>document.getElementById(id);$('year').textContent=new Date().getFullYear();$('menu').onclick=()=>$('navlinks').classList.toggle('open');document.querySelectorAll('.navlinks a').forEach(a=>a.onclick=()=>$('navlinks').classList.remove('open'));
+const KEY='myLittleCornerEntriesV1';
+const DEFAULT_READINGS=[
+{id:1765123200001,type:'reading',title:'O ve Ben',category:'Necip Fazıl Kısakürek',date:'',description:'',status:'Okudum'},
+{id:1765123200002,type:'reading',title:'Yaşamak',category:'Yu Hua',date:'',description:'',status:'Okudum'},
+{id:1765123200003,type:'reading',title:'Sakar',category:'Alexandre Seurat',date:'',description:'',status:'Okudum'},
+{id:1765123200004,type:'reading',title:'Var mısın?',category:'Doğan Cüceloğlu',date:'',description:'',status:'Okudum'},
+{id:1765123200005,type:'reading',title:'Hakiki Mutluluğun Sırrı',category:'İmam Gazâlî',date:'',description:'',status:'Okudum'}
+];
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const MIGRATION_KEY=KEY+'_initialBooksAdded';
+if(!localStorage.getItem(MIGRATION_KEY)){
+  const existingTitles=new Set(entries.map(e=>(e.title||'').trim().toLocaleLowerCase('tr-TR')));
+  entries=[...DEFAULT_READINGS.filter(e=>!existingTitles.has(e.title.toLocaleLowerCase('tr-TR'))),...entries];
+  localStorage.setItem(KEY,JSON.stringify(entries));
+  localStorage.setItem(MIGRATION_KEY,'1');
+}
+let type='blog';const $=id=>document.getElementById(id);$('year').textContent=new Date().getFullYear();$('menu').onclick=()=>$('navlinks').classList.toggle('open');document.querySelectorAll('.navlinks a').forEach(a=>a.onclick=()=>$('navlinks').classList.remove('open'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('statusField').style.display=type==='reading'?'flex':'none'});
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function dt(d){return d?new Date(d+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'Tarih eklenmedi'}
 function tile(e){return '<article class="entry"><small>'+esc(e.category||'Kişisel not')+' · '+esc(dt(e.date))+'</small><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||'Bu kayıt için henüz açıklama eklenmedi.')+'</p>'+(e.type==='reading'?'<small>'+esc(e.status)+'</small>':'')+'</article>'}
