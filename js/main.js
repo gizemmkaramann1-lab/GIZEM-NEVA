@@ -8,11 +8,11 @@ const DEFAULT_READINGS=[
 ];
 const DEFAULT_BLOG={id:1765123200010,type:'blog',title:'Neden Sosyal Hizmet?',category:'Kişisel yazı',date:'2026-12-07',description:'Sosyal Hizmet bölümünü seçerken beni en çok etkileyen şey, insanı merkeze alan ve zor zamanlardan geçen kişilerin hayatına dokunmayı amaçlayan bir alan olmasıydı. İnsanların yaşadıklarını anlamanın, onları yargılamadan dinlemenin ve ihtiyaç duydukları desteğe ulaşmalarına katkı sunmanın çok kıymetli olduğuna inanıyorum.\n\nHenüz yolun başındayım; derslerimde öğrendiklerimin yanında farklı çalışma alanlarını tanımak, kendimi geliştirmek ve zamanla hangi alanda daha faydalı olabileceğimi keşfetmek istiyorum. Özellikle çocuklarla ilgili çalışmalar ilgimi çekiyor.\n\nBenim için Sosyal Hizmet yalnızca bir bölüm değil; daha duyarlı, bilinçli ve faydalı biri olabilmek için çıktığım bir öğrenme yolculuğu. Bu köşede de bu yolculukta öğrendiklerimi, düşündüklerimi ve zamanla değişen bakış açımı paylaşmak istiyorum. ♡'};
 const BOOK_COVERS={
-'O ve Ben':'https://books.google.com/books/content?id=l9wVnwEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api',
+'O ve Ben':'https://img.kitapyurdu.com/v1/getImage/fn%3A3103027/wi%3A800/wh%3Ac3d778e12',
 'Yaşamak':'https://covers.openlibrary.org/b/isbn/9786056587887-L.jpg',
-'Sakar':'https://books.google.com/books/content?id=q3i1zwEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api',
+'Sakar':'https://productimages.hepsiburada.net/s/777/424-600/110000731463477.jpg',
 'Var mısın?':'https://covers.openlibrary.org/b/isbn/9786057635839-L.jpg',
-'Hakiki Mutluluğun Sırrı':'https://covers.openlibrary.org/b/isbn/9786259524368-L.jpg'
+'Hakiki Mutluluğun Sırrı':'https://covers.openlibrary.org/b/isbn/9786259524368-L.jpg?default=false'
 };
 let entries=[];
 try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
