@@ -42,6 +42,17 @@ if(!localStorage.getItem(GOODWILL_MIGRATION_KEY)){
  localStorage.setItem(KEY,JSON.stringify(entries));
  localStorage.setItem(GOODWILL_MIGRATION_KEY,'1');
 }
+const DEFAULT_WORKS=[
+{id:1796668800021,type:'work',title:'Gelişimsel Vaka İncelemesi',category:'İnsan Davranışı ve Sosyal Çevre',date:'2026-11-24',description:'21 aylık Sare’nin doğal ev ortamında gözlemlendiği; Freud, Erikson ve Piaget’nin gelişim kuramları çerçevesinde değerlendirildiği bireysel vaka incelemesi.'},
+{id:1796668800022,type:'work',title:'Lagün Kadın Dayanışma Merkezi',category:'Sosyal Hizmet Kurumlarında Yönetim',date:'2026',description:'Küçükçekmece Belediyesi bünyesindeki Lagün Kadın Dayanışma Merkezi’nin hizmetleri, örgütsel yapısı, kurum gözlemi ve yönetim anlayışının ele alındığı grup araştırması.'}
+];
+const WORK_MIGRATION_KEY=KEY+'_assignmentsAdded';
+if(!localStorage.getItem(WORK_MIGRATION_KEY)){
+ const existingWork=new Set(entries.filter(e=>e.type==='work').map(e=>(e.title||'').trim().toLocaleLowerCase('tr-TR')));
+ entries=[...DEFAULT_WORKS.filter(e=>!existingWork.has(e.title.toLocaleLowerCase('tr-TR'))),...entries];
+ localStorage.setItem(KEY,JSON.stringify(entries));
+ localStorage.setItem(WORK_MIGRATION_KEY,'1');
+}
 let type='blog';const $=id=>document.getElementById(id);$('year').textContent=new Date().getFullYear();$('menu').onclick=()=>$('navlinks').classList.toggle('open');document.querySelectorAll('.navlinks a').forEach(a=>a.onclick=()=>$('navlinks').classList.remove('open'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('statusField').style.display=type==='reading'?'flex':'none'});
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
