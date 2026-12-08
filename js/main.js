@@ -53,6 +53,10 @@ if(!localStorage.getItem(WORK_MIGRATION_KEY)){
  localStorage.setItem(KEY,JSON.stringify(entries));
  localStorage.setItem(WORK_MIGRATION_KEY,'1');
 }
+// Ödev kartlarını her açılışta kontrol et; daha önce boş kayıt oluşmuş olsa da görünür kalsın.
+const workTitles=new Set(entries.filter(e=>e.type==='work').map(e=>(e.title||'').trim().toLocaleLowerCase('tr-TR')));
+const missingWorks=DEFAULT_WORKS.filter(e=>!workTitles.has(e.title.toLocaleLowerCase('tr-TR')));
+if(missingWorks.length){entries=[...missingWorks,...entries];localStorage.setItem(KEY,JSON.stringify(entries));}
 let type='blog';const $=id=>document.getElementById(id);$('year').textContent=new Date().getFullYear();$('menu').onclick=()=>$('navlinks').classList.toggle('open');document.querySelectorAll('.navlinks a').forEach(a=>a.onclick=()=>$('navlinks').classList.remove('open'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('statusField').style.display=type==='reading'?'flex':'none'});
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
